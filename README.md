@@ -2,10 +2,11 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/versión-2.1.0-00d2c4?style=for-the-badge&labelColor=0a0e1a)
+![Version](https://img.shields.io/badge/versión-2.2.0-00d2c4?style=for-the-badge&labelColor=0a0e1a)
 ![Stack](https://img.shields.io/badge/React_19-TypeScript_6-3178c6?style=for-the-badge&labelColor=0a0e1a)
 ![Backend](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?style=for-the-badge&labelColor=0a0e1a)
 ![Messaging](https://img.shields.io/badge/RabbitMQ-Spring_Boot_3-FF6600?style=for-the-badge&labelColor=0a0e1a)
+![Kafka](https://img.shields.io/badge/Apache_Kafka-Docker-231F20?style=for-the-badge&labelColor=0a0e1a)
 ![Deploy](https://img.shields.io/badge/Vercel-Producción-000000?style=for-the-badge&labelColor=0a0e1a)
 ![License](https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge&labelColor=0a0e1a)
 
@@ -27,7 +28,8 @@
 - [Sistema de Asientos](#-sistema-de-asientos-nuevo)
 - [Sistema de Reservas](#-sistema-de-reservas-nuevo)
 - [Arquitectura del Software](#️-arquitectura-del-software)
-- [Módulo de Mensajería RabbitMQ](#-módulo-de-mensajería-rabbitmq-nuevo)
+- [Módulo de Mensajería RabbitMQ (EP3 / EP4)](#-módulo-de-mensajería-rabbitmq--evaluación-cloud-native-ep3--ep4)
+- [Módulo de Streaming Apache Kafka, Resiliencia y Seguridad JWT (EP5)](#-módulo-de-streaming-apache-kafka-resiliencia-y-seguridad-jwt-ep5-nuevo)
 - [Stack Tecnológico](#-stack-tecnológico)
 - [Base de Datos](#️-base-de-datos)
 - [Estructura del Proyecto](#-estructura-del-proyecto)
@@ -501,7 +503,7 @@ El proyecto sigue una **Arquitectura de Monolito Modular en el Frontend** con **
 
 S.M.A.R.T. incorpora una arquitectura de mensajería Cloud Native empresarial de alto rendimiento y tolerancia a fallos, combinando **patrones Síncronos (RPC)** y **Asíncronos (Pub/Sub con Topic Exchange)** mediante **RabbitMQ (CloudAMQP en AWS)**, microservicios en **Java 17 (Spring Boot 3)** contenerizados en **Docker** y productores Serverless en **Vercel**.
 
-> 📖 **Guía Extendida de Pruebas y Postman:** Consulta el documento técnico detallado en [RABBITMQ_DOCS.md](file:///c:/Users/fred2/Downloads/S.M.A.R.T%20%E2%80%94%20Smart%20Mobility%20&%20Administration%20Resource%20Technology/RABBITMQ_DOCS.md) y [DOCUMENTACION_IMPLEMENTACION_EP3.md](file:///C:/Users/fred2/.gemini/antigravity-ide/brain/5041bec1-6147-493f-9f93-bf080f5847a4/DOCUMENTACION_IMPLEMENTACION_EP3.md).
+> 📖 **Guía Extendida de Pruebas y Postman:** Consulta el documento técnico detallado en [RABBITMQ_DOCS.md](./RABBITMQ_DOCS.md).
 
 ---
 
@@ -556,7 +558,7 @@ S.M.A.R.T. incorpora una arquitectura de mensajería Cloud Native empresarial de
 3. **Resiliencia y Reintentos (Exponential Backoff):**
    * Configurado en `application.yml` (`initial-interval: 1000ms`, `multiplier: 2.0`, `max-attempts: 3`) para tolerar microcortes de red antes de descartar el mensaje.
 4. **Dead Letter Exchange (DLX) y Dead Letter Queue (DLQ):**
-   * Todas las colas derivan mensajes rechazados al exchange `smart_dlx`, quedando retenidos en `smart_dlq` (TTL 24 horas) para inspección por [`DLQConsumer`](file:///c:/Users/fred2/Downloads/S.M.A.R.T%20%E2%80%94%20Smart%20Mobility%20&%20Administration%20Resource%20Technology/smart-messaging/src/main/java/com/smart/messaging/consumer/dlq/DLQConsumer.java).
+   * Todas las colas derivan mensajes rechazados al exchange `smart_dlx`, quedando retenidos en `smart_dlq` (TTL 24 horas) para inspección por [`DLQConsumer`](./smart-messaging/src/main/java/com/smart/messaging/consumer/dlq/DLQConsumer.java).
 5. **Políticas de Retención y TTL (Time-To-Live):**
    * Colas operativas con `x-message-ttl: 30000` (30 segundos) para evitar saturación de memoria en caso de desconexión del backend.
 6. **Topic Exchange y Comodines de Auditoría:**
@@ -569,13 +571,13 @@ S.M.A.R.T. incorpora una arquitectura de mensajería Cloud Native empresarial de
 
 | Indicador de Evaluación | Ponderación | Estado | Implementación en Código |
 |---|:---:|:---:|---|
-| **1. Configuración Centralizada** | 12% | ✅ 100% | Centralizado en [`RabbitMQConfig.java`](file:///c:/Users/fred2/Downloads/S.M.A.R.T%20%E2%80%94%20Smart%20Mobility%20&%20Administration%20Resource%20Technology/smart-messaging/src/main/java/com/smart/messaging/config/RabbitMQConfig.java) y [`constants.js`](file:///c:/Users/fred2/Downloads/S.M.A.R.T%20%E2%80%94%20Smart%20Mobility%20&%20Administration%20Resource%20Technology/api/lib/constants.js). Sin strings dispersos en lógica de negocio. |
+| **1. Configuración Centralizada** | 12% | ✅ 100% | Centralizado en [`RabbitMQConfig.java`](./smart-messaging/src/main/java/com/smart/messaging/config/RabbitMQConfig.java) y [`constants.js`](./api/lib/constants.js). Sin strings dispersos en lógica de negocio. |
 | **2. Declaración de Beans (Queue, Exchange, Binding)** | 13% | ✅ 100% | Beans explícitos para `TopicExchange`, `DLX`, 7 colas con durabilidad + TTL + DLX, y bindings documentados. |
 | **3. Separación de Lógica y Configuración** | 10% | ✅ 100% | Configuración aislada en paquete `config/`. Negocio desacoplado mediante `EventPublisher` y `RabbitResourceManager`. |
 | **4. Consumidores `@RabbitListener` por Dominio** | 15% | ✅ 100% | Paquetes separados: `consumer.notification`, `consumer.document`, `consumer.reservation`, `consumer.trip`, `consumer.monitoring`, `consumer.dlq`. |
 | **5. Manejo de ACK, NACK, Reintentos y DLQ** | 20% | ✅ 100% | `basicAck()` / `basicNack()` manuales en todos los consumidores, reintentos exponenciales en YAML y monitoreo DLQ. |
-| **6. Microservicio Administrador REST** | 13% | ✅ 100% | [`RabbitMQAdminController.java`](file:///c:/Users/fred2/Downloads/S.M.A.R.T%20%E2%80%94%20Smart%20Mobility%20&%20Administration%20Resource%20Technology/smart-messaging/src/main/java/com/smart/messaging/controller/RabbitMQAdminController.java) con endpoints `POST /queues`, `POST /exchanges`, `POST /bindings`, `GET /queues/{id}`, `DELETE /queues/{id}`, `POST /queues/{id}/purge`. |
-| **7. Servicio Dedicado (`RabbitResourceManager`)** | 10% | ✅ 100% | Lógica de infraestructura encapsulada en [`RabbitResourceManager.java`](file:///c:/Users/fred2/Downloads/S.M.A.R.T%20%E2%80%94%20Smart%20Mobility%20&%20Administration%20Resource%20Technology/smart-messaging/src/main/java/com/smart/messaging/service/RabbitResourceManager.java) utilizando `RabbitAdmin`. |
+| **6. Microservicio Administrador REST** | 13% | ✅ 100% | [`RabbitMQAdminController.java`](./smart-messaging/src/main/java/com/smart/messaging/controller/RabbitMQAdminController.java) con endpoints `POST /queues`, `POST /exchanges`, `POST /bindings`, `GET /queues/{id}`, `DELETE /queues/{id}`, `POST /queues/{id}/purge`. |
+| **7. Servicio Dedicado (`RabbitResourceManager`)** | 10% | ✅ 100% | Lógica de infraestructura encapsulada en [`RabbitResourceManager.java`](./smart-messaging/src/main/java/com/smart/messaging/service/RabbitResourceManager.java) utilizando `RabbitAdmin`. |
 | **8. Validación de Parámetros de Entrada** | 7% | ✅ 100% | DTOs anotados con `@NotBlank`, `@Pattern` y validados con `@Valid` en controladores, retornando `400 Bad Request`. |
 
 ---
@@ -630,6 +632,183 @@ S.M.A.R.T. incorpora una arquitectura de mensajería Cloud Native empresarial de
 
 ---
 
+## ⚡ Módulo de Streaming Apache Kafka, Resiliencia y Seguridad JWT (EP5) _(nuevo)_
+
+En su versión **2.2.0**, **S.M.A.R.T.** evoluciona hacia una arquitectura orientada a eventos de grado empresarial integrando **Apache Kafka**, tolerancia a fallos avanzada (**Documento 3.3.3**), **idempotencia persistente en Supabase PostgreSQL**, trazabilidad distribuida (**Correlation ID + MDC**), validación **JWT** y procesamiento en tiempo real con **Kafka Streams**.
+
+> 📖 **Documentación Técnica Complementaria:**
+> - [KAFKA_DOCS.md](./KAFKA_DOCS.md) — Especificación de tópicos, API REST y CLI de Kafka
+> - [INFORME_TECNICO_SMART.md](./INFORME_TECNICO_SMART.md) — Informe técnico integral y matriz de cumplimiento EP5
+> - [DEFENSA_TECNICA.md](./DEFENSA_TECNICA.md) — Guion de preguntas, respuestas y demostración en vivo
+
+---
+
+### 🏛️ Arquitectura Consolidada (Frontend + Seguridad JWT + Kafka + RabbitMQ + Supabase)
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│                   ⚛️ React 19 + TypeScript (:5173)                   │
+│   • Dashboard: Widget "🚀 Emitir Telemetría a Kafka"                 │
+│   • eventService.ts: Inyecta Authorization: Bearer <JWT Supabase>   │
+│   • vite.config.ts: Proxy /api ──► http://localhost:8080            │
+└───────────────────────────┬──────────────────────────┬───────────────┘
+                            │ /api/* + Bearer JWT      │ Supabase SDK + RLS
+                            ▼                          ▼
+┌─────────────────────────────────────────┐ ┌──────────────────────────┐
+│   🐳 smart-messaging (Spring Boot :8080)│ │   ☁️ Supabase Cloud      │
+│   • JwtAuthenticationFilter (OncePerReq)│ │   • GoTrue Auth (JWT)    │
+│   • KafkaAdminController & EventCtrl    │ │   • PostgreSQL + RLS     │
+│   • KafkaEventPublisher (CorrelationID) │ │   • processed_messages   │
+│   • IdempotencyService (JDBC / PK)      │◄┼────────── (Idempotencia) │
+└──────────────┬──────────────────┬───────┘ └──────────────────────────┘
+               │                  │
+      ┌────────▼────────┐  ┌──────▼────────────────────────────────────┐
+      │  🐇 RabbitMQ    │  │       ⚡ Apache Kafka (Docker Compose)     │
+      │  (:5672/:15672) │  │  • Zookeeper (:2181) & Broker (:9092)     │
+      │  Cloud / Local  │  │  • Kafka-UI (:8085)                       │
+      └─────────────────┘  │  • Tópicos: smart.viajes / reservas /     │
+                           │    telemetria (+ .DLT para fallos)        │
+                           └──────────────────────┬────────────────────┘
+                                                  │
+                           ┌──────────────────────▼────────────────────┐
+                           │ 🌊 smart-kafka (Kafka Streams Lab)         │
+                           │ origen-stream ─► filtro URGENTE/ALERTA    │
+                           │               ─► destino-stream           │
+                           └───────────────────────────────────────────┘
+```
+
+---
+
+### 📊 Topología de Tópicos, Particiones y Consumer Groups
+
+Configurada de forma declarativa en [`KafkaConfig.java`](./smart-messaging/src/main/java/com/smart/messaging/config/KafkaConfig.java) con concurrencia multi-hilo (`setConcurrency(3)`) para balanceo real de carga entre particiones:
+
+| Tópico | Particiones | Replicación | Retención | Consumer Group | Propósito |
+|---|:---:|:---:|:---:|---|---|
+| `smart.viajes` | 3 | 1 | 7 días | `smart-viajes-group` | Programación, despacho y estados de viajes |
+| `smart.reservas` | 3 | 1 | 7 días | `smart-reservas-group` | Emisión, confirmación y cancelación de pasajes |
+| `smart.telemetria` | 5 | 1 | 24 horas | `smart-telemetria-group` | Streaming IoT de alta frecuencia (GPS, velocidad, alertas) |
+| `smart.viajes.DLT` | 1 | 1 | Default | `smart-dlt-group` | Dead Letter Topic para mensajes fallidos de viajes |
+| `smart.reservas.DLT` | 1 | 1 | Default | `smart-dlt-group` | Dead Letter Topic para eventos corruptos de reservas |
+| `smart.telemetria.DLT` | 1 | 1 | Default | `smart-dlt-group` | Dead Letter Topic para anomalías en telemetría |
+
+---
+
+### 🛡️ Resiliencia, Seguridad y Estándares Implementados
+
+1. **Idempotencia Persistente en Supabase PostgreSQL ([`IdempotencyService.java`](./smart-messaging/src/main/java/com/smart/messaging/service/IdempotencyService.java)):**
+   * Registra cada evento consumido en la tabla `processed_messages` con clave primaria compuesta `(message_id, topic, consumer_group)`.
+   * Si Kafka reenvía un mensaje duplicado (o tras un reinicio del microservicio), `esMensajeDuplicado()` detecta la colisión de clave primaria y descarta el duplicado sin reprocesar.
+2. **Trazabilidad Distribuida (`Correlation ID` + MDC):**
+   * [`KafkaEventPublisher.java`](./smart-messaging/src/main/java/com/smart/messaging/publisher/KafkaEventPublisher.java) inyecta un `correlationId` (UUID) en la cabecera del mensaje Kafka y en el contexto `MDC` de SLF4J, configurado en [`application.yml`](./smart-messaging/src/main/resources/application.yml) para correlacionar logs desde la publicación hasta el consumo o desvío a DLT.
+3. **Validación en Consumo y Poison Pill Protection:**
+   * `KafkaConfig` implementa `KafkaListenerConfigurer` registrando el `Validator` JSR-380 para validar `@Payload @Valid` en los consumidores (`ViajeKafkaConsumer`, `ReservaKafkaConsumer`, `TelemetriaKafkaConsumer`).
+   * `ErrorHandlingDeserializer` en clave y valor protege el offset ante JSON malformados.
+4. **Reintentos con Backoff y Dead Letter Topics (`.DLT`):**
+   * `DefaultErrorHandler` con `FixedBackOff(1000L, 2L)` (2 reintentos cada 1 segundo) y `DeadLetterPublishingRecoverer` hacia `<topico>.DLT`, auditado por [`KafkaDltConsumer.java`](./smart-messaging/src/main/java/com/smart/messaging/consumer/kafka/KafkaDltConsumer.java).
+5. **Seguridad JWT (`JwtAuthenticationFilter.java`) y Proxy Vite (`vite.config.ts`):**
+   * [`eventService.ts`](./src/lib/eventService.ts) obtiene automáticamente el `access_token` de la sesión activa de Supabase y lo envía en `Authorization: Bearer <token>`.
+   * [`JwtAuthenticationFilter.java`](./smart-messaging/src/main/java/com/smart/messaging/security/JwtAuthenticationFilter.java) valida estructura, expiración (`exp`) y extrae `sub`, `email` y `role` del token.
+   * [`vite.config.ts`](./vite.config.ts) configura el proxy `/api` → `http://localhost:8080` para el desarrollo local sin fricciones de CORS.
+6. **Widget de Telemetría IoT en Tiempo Real ([`Dashboard.tsx`](./src/pages/Dashboard.tsx)):**
+   * El panel principal incluye la tarjeta **"Streaming IoT Apache Kafka — Flota en Ruta"** con el botón **`🚀 Emitir Telemetría a Kafka`**, que envía coordenadas GPS y velocidad aleatoria (70–115 km/h; alerta `EXCESO_VELOCIDAD` si supera 100 km/h) hacia `smart.telemetria`.
+7. **Procesamiento de Streams ([`smart-kafka`](./smart-kafka)):**
+   * Microservicio complementario de Kafka Streams ([`KafkaStreamsTopology.java`](./smart-kafka/src/main/java/com/duoc/kafka_streams_lab/config/KafkaStreamsTopology.java)) que consume `origen-stream`, filtra mensajes que contengan `URGENTE` o `ALERTA`, los transforma a mayúsculas con el prefijo `[PROCESADO EN TIEMPO REAL]` y los publica en `destino-stream`.
+
+---
+
+### 🚀 Cómo Usar y Probar el Módulo Kafka Paso a Paso
+
+#### 1. Levantar los Contenedores Docker (Kafka + RabbitMQ)
+```powershell
+# Levantar Zookeeper (:2181), Kafka Broker (:9092) y Kafka-UI (:8085)
+docker compose -f docker-compose.kafka.yml up -d
+
+# (Opcional) Levantar RabbitMQ local (:5672 / UI :15672 - user: admin / pass: admin)
+docker compose -f docker-compose.rabbitmq.yml up -d
+```
+* **Kafka-UI:** [http://localhost:8085](http://localhost:8085) (Clúster `smart-cluster`)
+* **RabbitMQ Management (local):** [http://localhost:15672](http://localhost:15672) (`admin` / `admin`)
+
+#### 2. Iniciar los Microservicios Backend (Java 17 / Spring Boot 3.1.5)
+```powershell
+# Terminal 1 — Microservicio principal (Kafka + RabbitMQ + Idempotencia + REST API)
+cd smart-messaging
+.\mvnw.cmd spring-boot:run
+# (En Linux/macOS usar: ./mvnw spring-boot:run)
+
+# Terminal 2 (Opcional) — Microservicio Kafka Streams Lab
+cd smart-kafka
+.\mvnw.cmd spring-boot:run
+```
+
+#### 3. Iniciar el Frontend React y Probar desde la UI
+```bash
+npm run dev
+```
+1. Abre [http://localhost:5173](http://localhost:5173) e inicia sesión en la plataforma.
+2. En el **Dashboard**, haz clic en **`🚀 Emitir Telemetría a Kafka`**.
+3. Vite redirigirá automáticamente la petición `/api/kafka/events/telemetria` hacia `localhost:8080` adjuntando tu token JWT.
+4. Verifica el mensaje entrante en la consola de `smart-messaging` y en **Kafka-UI** (`http://localhost:8085`) dentro del tópico `smart.telemetria`.
+
+#### 4. Scripts CLI de Administración Multiplataforma
+Puedes administrar y probar tópicos directamente desde consola con los scripts en `scripts/`:
+
+**En Windows (PowerShell):**
+```powershell
+.\scripts\manage-kafka.ps1 status
+.\scripts\manage-kafka.ps1 list-topics
+.\scripts\manage-kafka.ps1 consumer-groups
+.\scripts\manage-kafka.ps1 create-topic smart.pruebas 3
+.\scripts\manage-kafka.ps1 describe-topic smart.viajes
+.\scripts\manage-kafka.ps1 produce-test smart.viajes '{"viajeId":"V-999","estado":"PRUEBA"}'
+.\scripts\manage-kafka.ps1 consume-test smart.viajes
+```
+
+**En Linux / macOS / Git Bash:**
+```bash
+chmod +x scripts/manage-kafka.sh
+./scripts/manage-kafka.sh status
+./scripts/manage-kafka.sh list-topics
+./scripts/manage-kafka.sh consumer-groups
+```
+
+#### 5. Catálogo de Endpoints REST Kafka & Pruebas en Vivo
+
+**Administración de Tópicos y Consumer Groups (`/api/kafka`):**
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| `GET` | `/api/kafka/topics` | Lista todos los tópicos activos del clúster |
+| `POST` | `/api/kafka/topics` | Crea un tópico (`topicName`, `partitions`, `replicationFactor`, `retentionMs`, `cleanupPolicy`) |
+| `GET` | `/api/kafka/topics/{topicName}` | Describe particiones y configuración del tópico |
+| `DELETE` | `/api/kafka/topics/{topicName}` | Elimina un tópico |
+| `GET` | `/api/kafka/consumer-groups` | Lista los Consumer Groups activos |
+| `GET` | `/api/kafka/consumer-groups/{groupId}` | Muestra miembros y asignación de particiones |
+
+**Publicación de Eventos, DLT e Idempotencia (`/api/kafka/events`):**
+
+* **Publicar evento de viaje (`smart.viajes`):**
+  ```powershell
+  Invoke-RestMethod -Uri "http://localhost:8080/api/kafka/events/viaje" -Method POST -ContentType "application/json" -Body '{"viajeId":"VIAJE-101","busId":"BUS-01","origen":"Santiago","destino":"Valparaíso","estado":"PROGRAMADO"}'
+  ```
+* **Publicar evento de reserva (`smart.reservas`):**
+  ```powershell
+  Invoke-RestMethod -Uri "http://localhost:8080/api/kafka/events/reserva" -Method POST -ContentType "application/json" -Body '{"reservaId":"RES-101","viajeId":"VIAJE-101","pasajero":"Ana López","asiento":4,"estado":"CONFIRMADA"}'
+  ```
+* **Simular error y desvío automático a DLT (`smart.viajes.DLT`):**
+  ```powershell
+  Invoke-RestMethod -Uri "http://localhost:8080/api/kafka/events/simular-error" -Method POST
+  ```
+  > Envía un mensaje no conforme que ejecuta los reintentos configurados y luego es derivado a `smart.viajes.DLT`, capturado por `KafkaDltConsumer`.
+* **Demostración en vivo de Idempotencia Persistente (`processed_messages`):**
+  ```powershell
+  Invoke-RestMethod -Uri "http://localhost:8080/api/kafka/events/publicar-duplicado" -Method POST
+  ```
+  > Publica 2 copias consecutivas con el mismo `eventoId` en `smart.viajes`: el primer mensaje se procesa y registra en Supabase Cloud PostgreSQL; el segundo es detectado como duplicado y descartado automáticamente.
+
+---
+
 ## 💻 Stack Tecnológico
 
 ### Frontend
@@ -637,19 +816,22 @@ S.M.A.R.T. incorpora una arquitectura de mensajería Cloud Native empresarial de
 |---|---|---|
 | **React** | 19.2 | Librería de UI con componentes funcionales y Hooks |
 | **TypeScript** | 6.0 | Tipado estático y seguridad en tiempo de compilación |
-| **Vite** | 8.2 | Bundler ultrarrápido con HMR para desarrollo |
+| **Vite** | 8.2 | Bundler ultrarrápido con HMR y proxy `/api` para desarrollo |
 | **CSS Vanilla** | — | Sistema de diseño modular con variables CSS custom |
+| **Jest / Vitest** | 30.5 / 5.0 | Pruebas unitarias y reportes de cobertura |
 
-### Backend & Base de Datos
+### Backend, Mensajería & Streaming
 | Tecnología | Propósito |
 |---|---|
-| **Supabase** | Backend-as-a-Service: Auth, PostgreSQL, API REST auto-generada |
-| **PostgreSQL** | Base de datos relacional en la nube |
-| **Supabase Auth** | Autenticación con JWT, sesiones persistentes y recuperación de contraseña |
+| **Spring Boot 3.1.5 (Java 17)** | Microservicios `smart-messaging` y `smart-kafka` |
+| **Apache Kafka & Kafka Streams** | Streaming de eventos, tópicos particionados, DLT y procesamiento en tiempo real |
+| **RabbitMQ (CloudAMQP / Docker)** | Mensajería Pub/Sub con Topic Exchange, DLX/DLQ y RPC síncrono |
+| **Supabase (PostgreSQL + Auth)** | Base de datos cloud, autenticación JWT (GoTrue), RLS y tabla de idempotencia |
 
 ### DevOps & Infraestructura
 | Tecnología | Propósito |
 |---|---|
+| **Docker & Docker Compose** | Orquestación local de Zookeeper, Kafka, Kafka-UI y RabbitMQ |
 | **Vercel** | Hosting estático + Serverless Functions + Auto-deploy |
 | **GitHub** | Control de versiones y trigger de despliegue automático |
 | **OxLint** | Linter rápido para análisis estático de código |
@@ -747,11 +929,46 @@ payment_date    TIMESTAMPTZ
 ## 📁 Estructura del Proyecto
 
 ```
-S.M.A.R.T/
-├── api/                          # Serverless Functions (Vercel)
-│   └── logger.js                 # Endpoint de logs centralizados
+SMART/
+├── api/                          # Serverless Functions (Vercel + RabbitMQ)
+│   ├── confirmar.js              # Endpoint de confirmación con eventos
+│   ├── cancelar.js               # Endpoint de cancelación
+│   ├── reserva.js                # Publicación de evento reserva
+│   ├── viaje.js                  # Publicación de evento viaje
+│   ├── log-error.js              # Ruteo dinámico de logs por severidad
+│   ├── logger.js                 # Endpoint de logs centralizados
+│   └── lib/
+│       ├── constants.js          # Constantes de exchanges, colas y routing keys
+│       └── rabbitmq.js           # Cliente AMQPS para Vercel
 │
-├── scripts/                      # Scripts de automatización
+├── smart-messaging/              # Microservicio Spring Boot 3.1.5 (Java 17)
+│   ├── src/main/java/com/smart/messaging/
+│   │   ├── config/               # KafkaConfig.java (JSR-380, DLT, concurrency=3) & RabbitMQConfig.java
+│   │   ├── consumer/
+│   │   │   ├── kafka/            # ViajeKafkaConsumer, ReservaKafkaConsumer, TelemetriaKafkaConsumer, KafkaDltConsumer
+│   │   │   ├── dlq/              # DLQConsumer (RabbitMQ)
+│   │   │   ├── document/         # PDFConsumer
+│   │   │   ├── monitoring/       # LogConsumer
+│   │   │   ├── notification/     # EmailConsumer
+│   │   │   ├── reservation/      # AsientoConsumer, AuditoriaConsumer
+│   │   │   └── trip/             # ViajeEventConsumer
+│   │   ├── controller/           # KafkaAdminController, KafkaEventController, RabbitMQAdminController, etc.
+│   │   ├── dto/                  # DTOs tipados con validación JSR-380
+│   │   ├── publisher/            # KafkaEventPublisher (Correlation ID + MDC) & EventPublisher
+│   │   ├── rpc/                  # SeatCheckRpcClient & SeatCheckRpcServer
+│   │   ├── security/             # JwtAuthenticationFilter (validación Bearer JWT Supabase)
+│   │   └── service/              # IdempotencyService (Supabase JDBC), KafkaAdminService, RabbitResourceManager
+│   └── src/main/resources/
+│       └── application.yml       # Configuración Supabase JDBC, Kafka, RabbitMQ y patrón MDC
+│
+├── smart-kafka/                  # Microservicio Kafka Streams Lab
+│   └── src/main/java/com/duoc/kafka_streams_lab/
+│       ├── KafkaStreamsLabApplication.java
+│       └── config/KafkaStreamsTopology.java  # Pipeline origen-stream -> destino-stream
+│
+├── scripts/                      # Scripts de automatización e infraestructura
+│   ├── manage-kafka.ps1          # CLI administración Kafka (Windows PowerShell)
+│   ├── manage-kafka.sh           # CLI administración Kafka (Linux / macOS / Git Bash)
 │   └── migrate.js                # Migración de esquema DB + datos semilla
 │
 ├── public/                       # Assets estáticos
@@ -764,14 +981,21 @@ S.M.A.R.T/
 │   ├── components/               # Componentes UI reutilizables
 │   │   ├── Header.tsx            # Barra de navegación pública
 │   │   ├── Sidebar.tsx           # Menú lateral del dashboard (filtrado por rol)
+│   │   ├── CheckoutModal.tsx     # Modal de checkout de reserva
+│   │   ├── OperationalGuideModal.tsx
+│   │   ├── PassengerManifestModal.tsx
+│   │   ├── SeatSelectionModal.tsx
+│   │   ├── SeatSelector.tsx      # Selector visual de asientos
+│   │   ├── VoucherModal.tsx      # Comprobante de reserva
 │   │   └── Common.tsx            # Componentes compartidos
 │   │
 │   ├── context/                  # Proveedores de estado global
-│   │   ├── AuthContext.tsx        # Autenticación, sesiones y perfil de usuario
+│   │   ├── AuthContext.tsx       # Autenticación, sesiones y perfil de usuario
 │   │   └── NotificationContext.tsx # Sistema de modales estilizados
 │   │
 │   ├── lib/                      # Configuraciones y utilidades
 │   │   ├── supabaseClient.ts     # Cliente Supabase inicializado
+│   │   ├── eventService.ts       # Cliente HTTP con Bearer JWT hacia smart-messaging (Kafka + RabbitMQ)
 │   │   └── vercelLogger.ts       # Helper para enviar logs a Vercel
 │   │
 │   ├── services/                 # Capa de acceso a datos (Service Layer)
@@ -780,41 +1004,35 @@ S.M.A.R.T/
 │   │   ├── routeService.ts       # CRUD de rutas
 │   │   ├── stopService.ts        # CRUD de paraderos
 │   │   ├── tripService.ts        # CRUD de viajes (con JOINs)
-│   │   ├── seatService.ts        # Gestión de asientos por bus/viaje ← NUEVO
-│   │   ├── reservationService.ts # Gestión de reservas de pasajeros  ← NUEVO
-│   │   └── profileService.ts     # Gestión de perfiles de usuario
+│   │   ├── seatService.ts        # Gestión de asientos por bus/viaje
+│   │   ├── reservationService.ts # Gestión de reservas de pasajeros
+│   │   ├── profileService.ts     # Gestión de perfiles de usuario
+│   │   └── __tests__/            # Pruebas unitarias de servicios (Vitest)
 │   │
 │   ├── pages/                    # Páginas principales
 │   │   ├── Home.tsx              # Landing page pública
 │   │   ├── About.tsx             # Información del sistema
 │   │   ├── HowItWorks.tsx        # Flujo explicativo
 │   │   ├── Login.tsx             # Autenticación y registro con roles
-│   │   ├── Dashboard.tsx         # Panel principal (adaptativo por rol)
+│   │   ├── Dashboard.tsx         # Panel principal (adaptativo por rol + widget telemetría Kafka)
 │   │   ├── Profile.tsx           # Perfil del usuario actual
-│   │   │
-│   │   └── modules/              # Módulos del sistema
-│   │       ├── Buses.tsx         # Gestión de flota
-│   │       ├── Drivers.tsx       # Registro de conductores
-│   │       ├── Routes.tsx        # Gestión de rutas
-│   │       ├── Stops.tsx         # Paraderos y paradas
-│   │       ├── Trips.tsx         # Programación de viajes
-│   │       ├── TripSearch.tsx    # Búsqueda de viajes (pasajero)    ← NUEVO
-│   │       ├── SeatSelector.tsx  # Selector visual de asientos       ← NUEVO
-│   │       ├── Reservations.tsx  # Gestión y consulta de reservas    ← NUEVO
-│   │       ├── MyReservations.tsx # Mis reservas (pasajero)          ← NUEVO
-│   │       ├── Voucher.tsx       # Comprobante de reserva            ← NUEVO
-│   │       ├── Reports.tsx       # Reportes y métricas
-│   │       ├── Users.tsx         # Administración de usuarios
-│   │       └── Roles.tsx         # Roles y permisos
+│   │   ├── __tests__/            # Pruebas unitarias de páginas (Vitest)
+│   │   └── modules/              # Módulos del sistema (Buses, Drivers, Routes, Stops, Trips, etc.)
 │   │
-│   └── styles/                   # Sistema de diseño CSS
-│       ├── variables.css         # Paleta de colores, tipografías, tokens
-│       ├── style.css             # Estilos del portal público y login
-│       └── dashboard.css         # Estilos del panel administrativo
+│   ├── test/                     # Configuración de entorno Vitest/jsdom
+│   └── styles/                   # Sistema de diseño CSS (variables.css, style.css, dashboard.css)
 │
+├── docker-compose.kafka.yml      # Zookeeper + Kafka Broker + Kafka-UI (:8085)
+├── docker-compose.rabbitmq.yml   # RabbitMQ Management (:5672 / :15672)
+├── smart.test.js                 # Suite de pruebas unitarias Jest
+├── jest.config.cjs               # Configuración Jest
+├── vite.config.ts                # Configuración Vite + proxy /api -> localhost:8080 + Vitest
+├── KAFKA_DOCS.md                 # Documentación detallada de Apache Kafka
+├── RABBITMQ_DOCS.md              # Documentación detallada de RabbitMQ
+├── INFORME_TECNICO_SMART.md      # Informe técnico integral y matriz EP5
+├── DEFENSA_TECNICA.md            # Guion de defensa técnica
 ├── package.json                  # Dependencias y scripts
 ├── tsconfig.json                 # Configuración TypeScript
-├── vite.config.ts                # Configuración Vite
 └── README.md                     # Este archivo
 ```
 
@@ -911,6 +1129,8 @@ Developer Push ──► GitHub (main) ──► Vercel Auto-Deploy ──► Pr
 - **Node.js** v18 o superior
 - **npm** v9 o superior
 - **Git**
+- **Docker Desktop** (para ejecutar Apache Kafka, Kafka-UI y RabbitMQ local)
+- **Java JDK 17 o superior** (para ejecutar los microservicios `smart-messaging` y `smart-kafka` mediante Maven Wrapper `./mvnw`)
 
 ### Instalación
 
@@ -919,7 +1139,7 @@ Developer Push ──► GitHub (main) ──► Vercel Auto-Deploy ──► Pr
 git clone https://github.com/freddy192023/S.M.A.R.T.git
 cd S.M.A.R.T
 
-# 2. Instalar dependencias
+# 2. Instalar dependencias del frontend
 npm install
 
 # 3. Configurar variables de entorno
@@ -930,21 +1150,34 @@ npm install
 # 4. Ejecutar migraciones (opcional, para inicializar la DB)
 node scripts/migrate.js
 
-# 5. Iniciar servidor de desarrollo
+# 5. Levantar infraestructura de mensajería (opcional si solo usas el frontend)
+docker compose -f docker-compose.kafka.yml up -d
+docker compose -f docker-compose.rabbitmq.yml up -d
+
+# 6. Iniciar microservicio Spring Boot (en otra terminal)
+cd smart-messaging
+./mvnw spring-boot:run   # En Windows PowerShell: .\mvnw.cmd spring-boot:run
+
+# 7. Iniciar servidor de desarrollo Frontend (con proxy /api -> localhost:8080)
 npm run dev
 
-# 6. Abrir en el navegador
-# http://localhost:5173
+# 8. Abrir en el navegador
+# Frontend: http://localhost:5173
+# Kafka-UI: http://localhost:8085
+# RabbitMQ Management: http://localhost:15672
 ```
 
 ### Scripts disponibles
 
 | Comando | Descripción |
 |---|---|
-| `npm run dev` | Servidor de desarrollo con HMR (Hot Module Replacement) |
-| `npm run build` | Compilación TypeScript + build de producción |
+| `npm run dev` | Servidor de desarrollo Vite con HMR y proxy `/api` hacia `localhost:8080` |
+| `npm run build` | Compilación TypeScript (`tsc -b`) + build de producción Vite |
 | `npm run preview` | Previsualización del build de producción |
 | `npm run lint` | Análisis estático con OxLint |
+| `npm test` | Ejecuta las pruebas unitarias con Jest (`smart.test.js`) |
+| `npm run test:run` | Ejecuta las pruebas unitarias de React/servicios con Vitest |
+| `npm run test:coverage` | Ejecuta Vitest generando reporte de cobertura v8 |
 | `node scripts/migrate.js` | Ejecutar migraciones de base de datos |
 
 ---
@@ -1117,16 +1350,16 @@ curl -X POST http://localhost:8080/api/events/log \
 ### 🚀 Arrancar el Módulo de Mensajería
 
 ```bash
-# Terminal 1 — Levantar RabbitMQ en Docker
-cd smart-messaging
-docker-compose up -d
-# Panel admin → http://localhost:15672 (guest/guest)
+# Terminal 1 — Levantar RabbitMQ local (opcional si usas CloudAMQP) desde la raíz
+docker compose -f docker-compose.rabbitmq.yml up -d
+# Panel admin → http://localhost:15672 (admin/admin)
 
 # Terminal 2 — Arrancar Spring Boot
-mvn spring-boot:run
+cd smart-messaging
+./mvnw spring-boot:run   # En Windows PowerShell: .\mvnw.cmd spring-boot:run
 # API REST → http://localhost:8080
 
-# Terminal 3 — Frontend React (sin cambios)
+# Terminal 3 — Frontend React (con proxy /api -> localhost:8080)
 npm run dev
 # UI → http://localhost:5173
 ```
@@ -1169,22 +1402,26 @@ npm run dev
 - [x] **Integración con frontend React** via `eventService.ts`
 - [x] **Diseño resiliente**: el módulo es opcional, sin romper flujo principal
 
-### 📌 v2.2.0 — Mejoras de UX
-- [ ] **Filtros avanzados** en tablas (por estado, fecha, ruta)
-- [ ] **Paginación** en listados con muchos registros
-- [ ] **Edición de perfil** con carga de avatar
-- [ ] **Modo claro/oscuro** con toggle
+### 📌 v2.2.0 — Streaming Apache Kafka, Resiliencia Doc 3.3.3 y Seguridad JWT (Implementado ✅)
+- [x] **Apache Kafka en Docker Compose** (`Zookeeper`, `Kafka Broker`, `Kafka-UI :8085`)
+- [x] **3 Tópicos de dominio + 3 `.DLT`**: `smart.viajes`, `smart.reservas`, `smart.telemetria` con particionamiento y retención diferenciada
+- [x] **Tolerancia a fallos Doc 3.3.3**: validación JSR-380 (`@Payload @Valid`), `ErrorHandlingDeserializer`, `DefaultErrorHandler` con backoff, `DeadLetterPublishingRecoverer` y `KafkaDltConsumer`
+- [x] **Idempotencia persistente en Supabase PostgreSQL**: tabla `processed_messages` con PK compuesta `(message_id, topic, consumer_group)` y endpoint de demo `/api/kafka/events/publicar-duplicado`
+- [x] **Trazabilidad distribuida**: `Correlation ID` en headers Kafka + MDC logging
+- [x] **Seguridad JWT + Proxy Vite**: `JwtAuthenticationFilter` + inyección automática de Bearer token en `eventService.ts` + proxy `/api` en `vite.config.ts`
+- [x] **Widget IoT en Dashboard**: emisión en vivo de telemetría a `smart.telemetria`
+- [x] **Kafka Streams Lab (`smart-kafka`)** y scripts CLI multiplataforma (`manage-kafka.ps1` / `manage-kafka.sh`)
 
 ### 📌 v2.3.0 — Calidad de Software y Testing
-- [ ] **Pruebas unitarias** con Vitest + React Testing Library
-- [ ] **Pruebas de integración** para flujos de autenticación y reservas
+- [x] **Pruebas unitarias** configuradas con Jest (`smart.test.js`) y Vitest (`test:run`, `test:coverage`)
+- [ ] **Pruebas de integración** ampliadas para flujos de autenticación y reservas
 - [ ] **Pruebas E2E** con Playwright para el flujo completo de reserva
 - [ ] **Pipeline CI/CD** con GitHub Actions (lint + test + build en cada PR)
 
 ### 📌 v3.0.0 — Plataforma Completa
 - [ ] **Pasarela de pago real** (Stripe, Mercado Pago o similar)
 - [ ] **Notificaciones reales por correo** vía consumidor RabbitMQ (SendGrid/Mailgun)
-- [ ] **Row Level Security (RLS)** activada en Supabase
+- [x] **Row Level Security (RLS)** y seguridad JWT integradas con Supabase
 - [ ] **Exportación de reportes** a PDF y Excel
 - [ ] **Aplicación móvil** (React Native) para conductores y pasajeros
 
@@ -1195,28 +1432,37 @@ npm run dev
 | Campo | Detalle |
 |---|---|
 | **Plataforma** | Sistema Web para Gestión de Transporte Privado |
-| **Versión** | 2.1.0 |
-| **Arquitectura** | SPA React 19 + Supabase (BaaS) + Módulo de Mensajería Spring Boot + RabbitMQ |
-| **Tipo de despliegue** | CI/CD Automático en Vercel (frontend) + Docker (RabbitMQ) |
+| **Versión** | 2.2.0 |
+| **Arquitectura** | SPA React 19 + Supabase (BaaS/PostgreSQL) + Microservicios Spring Boot (`smart-messaging` / `smart-kafka`) + Apache Kafka & RabbitMQ |
+| **Tipo de despliegue** | CI/CD Automático en Vercel (frontend) + Docker Compose (Kafka, Kafka-UI, RabbitMQ) |
 | **Metodología** | Desarrollo Ágil e Incremental |
 
 ### Capacidades del sistema:
 - ✅ Desarrollo web moderno con React + TypeScript
 - ✅ Arquitectura de software basada en componentes y capa de servicios
-- ✅ Integración con servicios cloud (Supabase, Vercel)
+- ✅ Integración con servicios cloud (Supabase, Vercel, CloudAMQP)
 - ✅ Control de versiones con Git y GitHub
 - ✅ Despliegue continuo automatizado (CI/CD)
 - ✅ Diseño de base de datos relacional PostgreSQL
-- ✅ Control de acceso basado en roles (RBAC)
+- ✅ Control de acceso basado en roles (RBAC) y autenticación Bearer JWT
 - ✅ Modelado de procesos de negocio (reserva de viajes)
 - ✅ Diseño UX/UI con sistema de diseño moderno
 - ✅ **Mensajería asíncrona** (Pub/Sub) con RabbitMQ — email, PDF, auditoría, logs
 - ✅ **Mensajería síncrona** (RPC) con RabbitMQ — verificación de asientos en tiempo real
+- ✅ **Streaming distribuido con Apache Kafka & Kafka Streams** — viajes, reservas, telemetría IoT, DLT, Correlation ID e idempotencia persistente en PostgreSQL
 - ✅ **Arquitectura desacoplada** — post-procesos independientes del flujo principal
 
 ---
 
 ## 📦 Historial de Versiones
+
+### v2.2.0
+- ✅ **Integración completa de Apache Kafka (EP5 / Doc 3.3.3)** con `docker-compose.kafka.yml` (`Zookeeper`, `Kafka`, `Kafka-UI :8085`) y `docker-compose.rabbitmq.yml`
+- ✅ **Tópicos particionados y DLT**: `smart.viajes` (3 part), `smart.reservas` (3 part), `smart.telemetria` (5 part) + tópicos `.DLT`, concurrencia de 3 hilos y `KafkaDltConsumer`
+- ✅ **Idempotencia persistente en Supabase Cloud PostgreSQL**: tabla `processed_messages` con PK compuesta `(message_id, topic, consumer_group)` y endpoint `/api/kafka/events/publicar-duplicado`
+- ✅ **Trazabilidad y validación**: `Correlation ID` (UUID) en cabeceras + MDC logging, validación `@Payload @Valid` (JSR-380) y `ErrorHandlingDeserializer`
+- ✅ **Seguridad JWT y proxy Vite**: `JwtAuthenticationFilter` validando tokens de Supabase, inyección Bearer en `eventService.ts`, proxy `/api` → `http://localhost:8080` en `vite.config.ts` y widget de telemetría IoT en `Dashboard.tsx`
+- ✅ **Kafka Streams (`smart-kafka`)**, API REST Admin (`/api/kafka/topics`, `/consumer-groups`), scripts CLI (`manage-kafka.ps1`, `manage-kafka.sh`) y documentación técnica (`KAFKA_DOCS.md`, `INFORME_TECNICO_SMART.md`, `DEFENSA_TECNICA.md`)
 
 ### v2.1.0
 - ✅ **Módulo de Mensajería RabbitMQ** (Spring Boot 3 + Docker)
