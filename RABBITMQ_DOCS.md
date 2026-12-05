@@ -6,15 +6,14 @@ Este documento contiene toda la información técnica, credenciales, estructura 
 
 ## 🔑 1. Credenciales de Acceso a CloudAMQP (RabbitMQ)
 
-Para acceder al **Panel de Administración Web (Management UI)** o conectar un backend consumer (Java / Node.js):
+Las credenciales de RabbitMQ se gestionan mediante variables de entorno en el archivo `.env`. Por políticas de seguridad, no se exponen en este repositorio.
 
-| Parámetro | Valor |
+| Parámetro | Valor / Variable |
 |---|---|
-| **Host / Server** | `shark.rmq.cloudamqp.com` |
-| **Virtual Host (vhost)** | `upzhvdpi` |
-| **Usuario (Username)** | `upzhvdpi` |
-| **Contraseña (Password)** | `uQeQBUACo1mXOIuYq2Rta87dczLjEkHa` |
-| **URL AMQPS (SSL - Puerto 5671)** | `amqps://upzhvdpi:uQeQBUACo1mXOIuYq2Rta87dczLjEkHa@shark.rmq.cloudamqp.com/upzhvdpi` |
+| **Host / Server** | `shark.rmq.cloudamqp.com` (`SPRING_RABBITMQ_HOST`) |
+| **Virtual Host (vhost)** | `upzhvdpi` (`SPRING_RABBITMQ_VIRTUAL_HOST`) |
+| **Usuario (Username)** | `upzhvdpi` (`SPRING_RABBITMQ_USERNAME`) |
+| **Contraseña (Password)** | Definida en variable de entorno (`SPRING_RABBITMQ_PASSWORD` / `CLOUDAMQP_PASS`) |
 | **HTTP Management API** | `https://shark.rmq.cloudamqp.com/api/` |
 | **Exchange Principal** | `s.m.a.r.t_exchange` |
 
@@ -114,7 +113,7 @@ Para que las colas de RabbitMQ no se acumulen de forma indefinida, se requiere t
 docker run -d --name smart-java-consumer \
   -e SPRING_RABBITMQ_HOST=shark.rmq.cloudamqp.com \
   -e SPRING_RABBITMQ_USERNAME=upzhvdpi \
-  -e SPRING_RABBITMQ_PASSWORD=uQeQBUACo1mXOIuYq2Rta87dczLjEkHa \
+  -e SPRING_RABBITMQ_PASSWORD="<SPRING_RABBITMQ_PASSWORD>" \
   -e SPRING_RABBITMQ_VIRTUAL_HOST=upzhvdpi \
   smart-backend-java
 ```

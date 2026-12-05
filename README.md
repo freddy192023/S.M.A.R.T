@@ -621,14 +621,7 @@ S.M.A.R.T. incorpora una arquitectura de mensajería Cloud Native empresarial de
 
 ### 🔑 Credenciales CloudAMQP (Broker en la Nube)
 
-| Parámetro | Valor |
-|---|---|
-| **Host / Server** | `shark.rmq.cloudamqp.com` |
-| **Virtual Host (vhost)** | `upzhvdpi` |
-| **Usuario (Username)** | `upzhvdpi` |
-| **Contraseña (Password)** | `uQeQBUACo1mXOIuYq2Rta87dczLjEkHa` |
-| **AMQPS URL** | `amqps://upzhvdpi:uQeQBUACo1mXOIuYq2Rta87dczLjEkHa@shark.rmq.cloudamqp.com/upzhvdpi` |
-| **Management UI** | `https://shark.rmq.cloudamqp.com/#/` |
+Las credenciales de RabbitMQ se gestionan mediante variables de entorno en el archivo `.env`. Por políticas de seguridad, no se exponen en este repositorio.
 
 ---
 
