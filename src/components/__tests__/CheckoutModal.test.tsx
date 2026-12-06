@@ -41,6 +41,7 @@ const mockUser: User = {
   id: 'usr-1',
   email: 'pasajero@smart.cl',
   full_name: 'Freddy Rivera',
+  name: 'Freddy Rivera',
   phone: '+56912345678',
   role: 'pasajero',
 };
