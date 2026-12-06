@@ -14,7 +14,7 @@ spring:
     host: ${SPRING_RABBITMQ_HOST:shark.rmq.cloudamqp.com}
     port: ${SPRING_RABBITMQ_PORT:5671}
     username: ${SPRING_RABBITMQ_USERNAME:upzhvdpi}
-    password: ${SPRING_RABBITMQ_PASSWORD:iPHJdT7UaLXf2UlV1z3Lz8wXJH5Onae9}
+    password: ${SPRING_RABBITMQ_PASSWORD:iPHJdT7UaLxF2UIV1z3Lz8wXJHs0nae9}
     virtual-host: ${SPRING_RABBITMQ_VIRTUAL_HOST:upzhvdpi}
     ssl:
       enabled: true

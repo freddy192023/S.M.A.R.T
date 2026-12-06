@@ -3,7 +3,7 @@ import { RABBIT_CONFIG } from './constants.js';
 const CLOUDAMQP_HOST = process.env.CLOUDAMQP_HOST || 'shark.rmq.cloudamqp.com';
 const CLOUDAMQP_VHOST = process.env.CLOUDAMQP_VHOST || 'upzhvdpi';
 const CLOUDAMQP_USER = process.env.CLOUDAMQP_USER || 'upzhvdpi';
-const CLOUDAMQP_PASS = process.env.CLOUDAMQP_PASS || 'iPHJdT7UaLXf2UlV1z3Lz8wXJH5Onae9';
+const CLOUDAMQP_PASS = process.env.CLOUDAMQP_PASS || 'iPHJdT7UaLxF2UIV1z3Lz8wXJHs0nae9';
 
 const AUTH_HEADER = 'Basic ' + Buffer.from(`${CLOUDAMQP_USER}:${CLOUDAMQP_PASS}`).toString('base64');
 
